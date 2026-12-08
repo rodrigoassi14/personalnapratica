@@ -108,15 +108,21 @@
     h1 { font-size: 2.1rem; line-height: 1.2; }
     .abre p { margin-top: 12px; font-size: .98rem; line-height: 1.5; }
 
-    /* só a busca fica presa no topo ao rolar; os filtros quebram em linhas, sem rolagem para o lado */
-    .filtros { display: contents; }
-    .busca {
-      position: sticky; top: 0; z-index: 3; max-width: none; margin: 18px -16px 0; padding: 10px 16px;
+    /* busca e filtros presos no topo ao rolar; os filtros ficam numa linha só, que se arrasta para o lado
+       (só essa linha anda: a página em si não rola para o lado) */
+    .filtros {
+      position: sticky; top: 0; z-index: 3; margin: 18px -16px 0; padding: 10px 16px; gap: 10px;
       background: rgba(10, 10, 10, .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--fio);
     }
-    .busca svg { left: 34px; }
-    .busca input { height: 48px; }
-    .tipos { margin-top: 4px; gap: 8px; }
+    .busca { max-width: none; }
+    .busca input { height: 46px; }
+    .tipos {
+      flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; margin: 0 -16px; padding: 0 16px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .tipos::-webkit-scrollbar { display: none; }
+    .tipos li { flex: none; }
     .tipos button { height: 38px; padding: 0 14px; font-size: .9rem; }
 
     .lista { margin-top: 14px; border-radius: 14px; }

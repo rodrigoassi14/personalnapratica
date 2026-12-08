@@ -67,6 +67,12 @@
   .bt.play { width: 54px; height: 54px; background: #fff; color: #000; border-color: #fff; }
   .bt.play:hover { background: #fff; transform: scale(1.05); }
   .bt.play svg { width: 26px; height: 26px; }
+  .bt.ligado, .bt.ligado:hover { background: var(--vermelho); border-color: var(--vermelho); }
+  .dica {
+    position: absolute; z-index: 3; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0;
+    width: max-content; max-width: calc(100% - 24px); padding: 9px 16px; border-radius: 100px; text-align: center;
+    background: rgba(10, 10, 10, .9); border: 1px solid rgba(204, 0, 0, .85); font: 600 .9rem var(--corpo); pointer-events: none;
+  }
   .tempo { margin: 0 auto 0 6px; font: 500 .88rem var(--corpo); font-variant-numeric: tabular-nums; color: var(--texto); white-space: nowrap; }
 
   /* ---------- capa: antes do primeiro play (só desenho; o toque atravessa e cai no vídeo) ---------- */
@@ -123,6 +129,7 @@
   </header>
   <div class="tela" id="tela">
     <div class="capa-play" aria-hidden="true"><i id="capa-icone"></i><p>Toque para assistir</p></div>
+    <p class="dica" id="dica" role="status" hidden></p>
   </div>
   <div class="hud">
     <div class="barra" id="barra" role="slider" tabindex="0" aria-label="Posição do vídeo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i><b id="feito"></b></i></div>
@@ -130,6 +137,7 @@
       <button type="button" class="bt play" id="b-play"></button>
       <button type="button" class="bt som" id="b-som"></button>
       <p class="tempo" id="tempo">0:00 / 0:00</p>
+      <button type="button" class="bt" id="b-pip" aria-label="Abrir em janela flutuante" hidden></button>
       <button type="button" class="bt" id="b-cheia" aria-label="Tela cheia"></button>
     </div>
   </div>
@@ -176,6 +184,7 @@
     pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/></svg>',
     som: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg>',
     mudo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+    pip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><rect x="11.5" y="11.5" width="7.5" height="5.5" rx="1" fill="currentColor"/></svg>',
     cheia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>'
   };
 
@@ -205,6 +214,10 @@
   var bPlay = el('b-play'), bSom = el('b-som'), bCheia = el('b-cheia');
   var est = { t: 0, dur: 0, tocando: false, mudo: false };
   var relogio = null, ultimoToque = 0, vimeoTrataToque = null;
+  var bPip = el('b-pip'), dica = el('dica');
+  var emPip = false, armado = false, relogioDica = null, relogioArmado = null;
+  bPip.innerHTML = IC.pip;
+  if (document.pictureInPictureEnabled) bPip.hidden = false;
 
   el('nome').textContent = item.nome || 'Vídeo do exercício';
   el('tipo').textContent = item.tipo ? 'Força ' + item.tipo.toLowerCase() : 'Personal na Prática';
@@ -212,8 +225,8 @@
   bCheia.innerHTML = IC.cheia;
   if (!document.fullscreenEnabled) bCheia.hidden = true;
 
-  // O vídeo não toca sozinho: começa no toque, já com som.
-  var params = ['autoplay=0', 'muted=0', 'loop=1', 'controls=0', 'playsinline=1', 'pip=1',
+  // O vídeo não toca sozinho: começa no toque, já com som. Não repete: no fim ele para e espera um novo play.
+  var params = ['autoplay=0', 'muted=0', 'loop=0', 'controls=0', 'playsinline=1', 'pip=1',
                 'title=0', 'byline=0', 'portrait=0', 'autopause=0', 'dnt=1'];
   if (item.h) params.unshift('h=' + item.h);
   var iframe = document.createElement('iframe');
@@ -251,6 +264,45 @@
     });
   }
   function alternar() { acordar(); return est.tocando ? player.pause().catch(nada) : tocar(); }
+  function estaTocando() {
+    return Promise.all([player.getPaused(), player.getEnded()]).then(function (r) { return !r[0] && !r[1]; });
+  }
+
+  // ---------- janela flutuante pelo ícone ----------
+  function avisar(texto, ms) {
+    dica.textContent = texto; dica.hidden = false;
+    clearTimeout(relogioDica);
+    relogioDica = setTimeout(function () { dica.hidden = true; }, ms || 6000);
+  }
+  function desarmar() { armado = false; clearTimeout(relogioArmado); if (!emPip) bPip.classList.remove('ligado'); }
+  function abrirPip(segunda) {
+    return player.requestPictureInPicture().then(function () {
+      log('janela flutuante aberta'); dica.hidden = true;
+    }).catch(function (e) {
+      var nome = e && e.name;
+      log('janela flutuante recusada: ' + nome);
+      // Vídeo ainda carregando: tenta mais uma vez logo depois.
+      if (nome !== 'NotAllowedError' && !segunda) {
+        return new Promise(function (ok) { setTimeout(ok, 700); }).then(function () { return abrirPip(true); });
+      }
+      throw e;
+    });
+  }
+  // O navegador só libera a janela flutuante com um toque dentro do vídeo. Por isso o ícone prepara
+  // e o toque seguinte no vídeo abre. Se o navegador aceitar direto pelo ícone, abre na hora.
+  function botaoPip() {
+    acordar();
+    if (emPip) { player.exitPictureInPicture().catch(nada); return; }
+    if (armado) { desarmar(); dica.hidden = true; return; }
+    player.requestPictureInPicture().then(function () {
+      log('janela flutuante aberta direto pelo ícone');
+    }).catch(function () {
+      armado = true; bPip.classList.add('ligado');
+      avisar('Agora toque no vídeo para abrir a janela flutuante', 9000);
+      clearTimeout(relogioArmado);
+      relogioArmado = setTimeout(desarmar, 9000);
+    });
+  }
   function som() {
     acordar(); est.mudo = !est.mudo; pintar();
     player.setMuted(est.mudo).catch(nada);
@@ -269,6 +321,20 @@
   player.on('play', function () { est.tocando = true; raiz.classList.remove('capa'); pintar(); acordar(); });
   player.on('pause', function () { est.tocando = false; pintar(); raiz.classList.add('hud-on'); });
   player.on('timeupdate', function (d) { est.t = d.seconds; est.dur = d.duration || est.dur; pintar(); });
+  // Fim do vídeo: para e volta para a capa com o botão de play.
+  player.on('ended', function () {
+    log('vídeo terminou');
+    est.tocando = false; est.t = 0; pintar();
+    raiz.classList.add('capa', 'hud-on');
+  });
+  player.on('enterpictureinpicture', function () {
+    emPip = true; bPip.classList.add('ligado'); bPip.setAttribute('aria-label', 'Trazer o vídeo de volta para a página');
+    log('vídeo entrou na janela flutuante');
+  });
+  player.on('leavepictureinpicture', function () {
+    emPip = false; bPip.classList.remove('ligado'); bPip.setAttribute('aria-label', 'Abrir em janela flutuante');
+    log('vídeo saiu da janela flutuante');
+  });
   player.on('error', function (e) {
     log('erro do player: ' + (e && e.name) + ' - ' + (e && e.message));
     if (e && (e.name === 'PrivacyError' || e.name === 'NotFoundError')) {
@@ -285,14 +351,20 @@
     ultimoToque = agora;
     var antes = est.tocando;
     acordar();
-    log('toque no vídeo (' + (antes ? 'tocando' : 'parado') + ')');
-    if (vimeoTrataToque !== true) {
+    log('toque no vídeo (' + (antes ? 'tocando' : 'parado') + (armado ? ', janela flutuante pedida' : '') + ')');
+    if (armado) {
+      // O ícone da janela flutuante foi tocado antes: este toque abre a janela (e garante o vídeo tocando).
+      desarmar(); dica.hidden = true;
       setTimeout(function () {
-        player.getPaused().then(function (parado) {
-          var tocandoAgora = !parado;
-          if (tocandoAgora !== antes) { vimeoTrataToque = true; return; }
-          vimeoTrataToque = false;
-          return antes ? player.pause() : tocar();
+        estaTocando().then(function (tocando) { if (!tocando) return tocar(); }).catch(nada)
+          .then(function () { return abrirPip(); })
+          .catch(function () { avisar('Este navegador não abriu a janela flutuante.', 6000); });
+      }, 300);
+    } else {
+      setTimeout(function () {
+        estaTocando().then(function (tocandoAgora) {
+          if (tocandoAgora !== antes) { vimeoTrataToque = true; }   // o próprio player do Vimeo já tratou o toque
+          else { vimeoTrataToque = false; return antes ? player.pause() : tocar(); }
         }).catch(nada);
       }, vimeoTrataToque === false ? 80 : 300);
     }
@@ -306,6 +378,7 @@
   // ---------- controles ----------
   bPlay.addEventListener('click', alternar);
   bSom.addEventListener('click', som);
+  bPip.addEventListener('click', botaoPip);
   bCheia.addEventListener('click', function () {
     if (document.fullscreenElement) document.exitFullscreen().catch(nada); else raiz.requestFullscreen().catch(nada);
   });

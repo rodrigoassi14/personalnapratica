@@ -23,11 +23,13 @@
   button, input { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--dourado); outline-offset: 3px; }
 
-  /* O disco vermelho do site do PNP, entrando pelo canto. */
-  body::before {
-    content: ""; position: absolute; z-index: 0; top: -34vmax; right: -30vmax; width: 68vmax; height: 68vmax; border-radius: 50%;
+  /* O disco vermelho do site do PNP, entrando pelo canto. Fica dentro de uma moldura que corta o que passa da tela,
+     para a página nunca rolar para o lado. */
+  .fundo { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: 100vmax; overflow: hidden; pointer-events: none; }
+  .fundo::before {
+    content: ""; position: absolute; top: -34vmax; right: -30vmax; width: 68vmax; height: 68vmax; border-radius: 50%;
     background: linear-gradient(200deg, #FF1238 0%, var(--vermelho) 38%, #7A0010 100%);
-    box-shadow: 0 0 140px rgba(204, 0, 0, .35); pointer-events: none;
+    box-shadow: 0 0 140px rgba(204, 0, 0, .35);
   }
   .pagina { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
 
@@ -98,7 +100,7 @@
   /* ---------- celular: cabeçalho curto, busca presa no topo e uma linha por exercício ---------- */
   @media (max-width: 640px) {
     .pagina { padding: 0 16px 56px; }
-    body::before { top: -52vmax; right: -50vmax; }
+    .fundo::before { top: -52vmax; right: -50vmax; }
     .marca { padding: 16px 0; gap: 10px; }
     .marca img { width: 38px; height: 38px; }
     .marca p { font-size: .82rem; }
@@ -106,16 +108,15 @@
     h1 { font-size: 2.1rem; line-height: 1.2; }
     .abre p { margin-top: 12px; font-size: .98rem; line-height: 1.5; }
 
-    .filtros {
-      position: sticky; top: 0; z-index: 3; margin: 18px -16px 0; padding: 10px 16px; gap: 10px;
-      background: rgba(10, 10, 10, .9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--fio);
+    /* só a busca fica presa no topo ao rolar; os filtros quebram em linhas, sem rolagem para o lado */
+    .filtros { display: contents; }
+    .busca {
+      position: sticky; top: 0; z-index: 3; max-width: none; margin: 18px -16px 0; padding: 10px 16px;
+      background: rgba(10, 10, 10, .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     }
-    .busca { max-width: none; }
-    .busca input { height: 46px; }
-    .tipos { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
-    .tipos::-webkit-scrollbar { display: none; }
-    .tipos li { flex: none; }
+    .busca svg { left: 34px; }
+    .busca input { height: 48px; }
+    .tipos { margin-top: 4px; gap: 8px; }
     .tipos button { height: 38px; padding: 0 14px; font-size: .9rem; }
 
     .lista { margin-top: 14px; border-radius: 14px; }
@@ -136,6 +137,7 @@
 </style>
 </head>
 <body>
+<div class="fundo" aria-hidden="true"></div>
 <div class="pagina">
   <header class="marca">
     <img src="logo-pnp.png" alt="">

@@ -23,7 +23,7 @@
   [hidden] { display: none !important; }
   :focus-visible { outline: 3px solid var(--dourado); outline-offset: 3px; }
 
-  /* ---------- player: vídeo na tela toda, nome em cima e controles embaixo, por cima do vídeo ---------- */
+  /* ---------- player: vídeo no meio da tela, nome em cima e controles embaixo ---------- */
   .player { position: fixed; inset: 0; display: grid; place-items: center; background: #000; }
   .tela { position: relative; width: min(100vw, calc(100vh * 16 / 9)); width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; }
   .tela iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
@@ -88,38 +88,10 @@
   .capa-play p { margin: 0; padding: 8px 16px; border-radius: 100px; background: rgba(10, 10, 10, .78); font: 600 .92rem var(--corpo); }
   @keyframes pulso { from { transform: scale(.94); opacity: .9; } to { transform: scale(1.4); opacity: 0; } }
 
-  /* ---------- celular em pé: nome, vídeo e controles empilhados, um colado no outro ---------- */
-  @media (orientation: portrait) and (max-width: 820px) {
-    .player {
-      display: flex; flex-direction: column; justify-content: center; align-items: stretch;
-      padding: env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 9vh);
-      background: radial-gradient(34rem 22rem at 100% 0, rgba(204, 0, 0, .26), rgba(204, 0, 0, 0) 62%), var(--preto);
-    }
-    .topo, .hud { position: static; background: none; }
-    .player:not(.hud-on) .topo, .player:not(.hud-on) .hud { opacity: 1; }
-    .topo { padding: 0 16px 16px; gap: 12px; }
-    .topo img { width: 44px; height: 44px; }
-    .topo h1 { font-size: 1.22rem; line-height: 1.18; }
-    .topo p { font-size: .88rem; margin-top: 2px; }
-    .tela { width: 100%; background: #000; }
-    .hud { padding: 10px 16px 0; }
-    .barra { height: 32px; }
-    .linha { margin-top: 4px; gap: 12px; }
-    .bt { width: 50px; height: 50px; }
-    .bt.play { width: 58px; height: 58px; }
-    .tempo { font-size: .95rem; }
-    .capa-play i { width: 72px; height: 72px; }
-    .capa-play svg { width: 34px; height: 34px; }
-    .capa-play p { display: none; }
-  }
-  /* celular deitado: vídeo ocupa a tela, controles mais baixos */
-  @media (orientation: landscape) and (max-height: 480px) {
-    .topo { padding-top: 12px; padding-bottom: 40px; }
-    .topo img { width: 32px; height: 32px; }
-    .topo h1 { font-size: 1rem; }
-    .hud { padding-top: 36px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-    .bt { width: 42px; height: 42px; } .bt.play { width: 48px; height: 48px; }
-    .capa-play i { width: 76px; height: 76px; } .capa-play svg { width: 36px; height: 36px; }
+  @media (max-width: 560px) {
+    .topo { padding: 12px 14px 44px; } .topo img { width: 32px; height: 32px; } .topo h1 { font-size: 1rem; }
+    .hud { padding: 44px 14px max(12px, env(safe-area-inset-bottom)); }
+    .capa-play i { width: 80px; height: 80px; } .capa-play svg { width: 36px; height: 36px; }
   }
 
   /* ---------- tela de erro ---------- */
@@ -264,7 +236,7 @@
     barra.setAttribute('aria-valuenow', Math.round(pct));
     tempo.textContent = fmt(est.t) + ' / ' + fmt(est.dur);
   }
-  // Com o vídeo ocupando a tela, os controles somem sozinhos enquanto toca. No celular em pé ficam sempre à vista (CSS).
+  // Os controles somem sozinhos enquanto o vídeo toca e voltam ao tocar na tela.
   function acordar() {
     raiz.classList.add('hud-on');
     clearTimeout(relogio);

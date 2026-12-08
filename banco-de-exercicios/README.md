@@ -14,4 +14,4 @@ Os links não são sequenciais e não dependem do nome do exercício. Isso dific
 
 Executar `node preparar-banco.cjs` depois de revisar o inventário. As categorias são uma organização inicial por tipo de força e podem ser ajustadas editorialmente. Nomes iguais em vídeos diferentes são mantidos; a identificação é pelo ID único do Vimeo.
 
-O vídeo não toca sozinho: um toque no vídeo toca com som e outro toque pausa. A página não manda o vídeo para a janela flutuante (picture-in-picture); isso fica por conta do navegador ou do aparelho. Restrições de incorporação configuradas no Vimeo continuam valendo.
+O vídeo não toca sozinho: um toque no vídeo toca com som e outro toque pausa. Quando o vídeo acaba ele para; para ver de novo é só dar o play. O toque no vídeo não manda para a janela flutuante (picture-in-picture): para isso existe o ícone no canto de baixo, à direita. Se o navegador pedir, a página mostra "Agora toque no vídeo para abrir a janela flutuante". O ícone só aparece nos navegadores que têm janela flutuante. Restrições de incorporação configuradas no Vimeo continuam valendo.

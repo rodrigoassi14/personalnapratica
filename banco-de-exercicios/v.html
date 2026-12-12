@@ -75,12 +75,15 @@
   }
   .tempo { margin: 0 auto 0 6px; font: 500 .88rem var(--corpo); font-variant-numeric: tabular-nums; color: var(--texto); white-space: nowrap; }
 
-  /* ---------- capa: antes do primeiro play (só desenho; o toque atravessa e cai no vídeo) ---------- */
+  /* ---------- capa: toque direto no Vimeo; no mouse, capa clicável com cursor de mão ---------- */
   .capa-play {
     position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; align-content: center; gap: 18px;
     background: rgba(0, 0, 0, .3); pointer-events: none; transition: opacity .25s ease, visibility .25s;
   }
   .player:not(.capa) .capa-play { opacity: 0; visibility: hidden; }
+  @media (hover: hover) and (pointer: fine) {
+    .player.capa:not(.pip-armado) .capa-play { pointer-events: auto; cursor: pointer; }
+  }
   .capa-play i {
     position: relative; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; color: #fff;
     background: linear-gradient(135deg, var(--vermelho) 0%, var(--vermelho-escuro) 100%);
@@ -274,7 +277,7 @@
     clearTimeout(relogioDica);
     relogioDica = setTimeout(function () { dica.hidden = true; }, ms || 6000);
   }
-  function desarmar() { armado = false; clearTimeout(relogioArmado); if (!emPip) bPip.classList.remove('ligado'); }
+  function desarmar() { armado = false; raiz.classList.remove('pip-armado'); clearTimeout(relogioArmado); if (!emPip) bPip.classList.remove('ligado'); }
   function abrirPip(segunda) {
     return player.requestPictureInPicture().then(function () {
       log('janela flutuante aberta'); dica.hidden = true;
@@ -297,7 +300,7 @@
     player.requestPictureInPicture().then(function () {
       log('janela flutuante aberta direto pelo ícone');
     }).catch(function () {
-      armado = true; bPip.classList.add('ligado');
+      armado = true; raiz.classList.add('pip-armado'); bPip.classList.add('ligado');
       avisar('Agora toque no vídeo para abrir a janela flutuante', 9000);
       clearTimeout(relogioArmado);
       relogioArmado = setTimeout(desarmar, 9000);
@@ -376,6 +379,7 @@
   });
 
   // ---------- controles ----------
+  tela.querySelector('.capa-play').addEventListener('click', alternar);
   bPlay.addEventListener('click', alternar);
   bSom.addEventListener('click', som);
   bPip.addEventListener('click', botaoPip);

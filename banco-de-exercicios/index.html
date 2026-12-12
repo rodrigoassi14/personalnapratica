@@ -76,6 +76,11 @@
   .tocar svg { width: 20px; height: 20px; }
   .lista li:hover .tocar { background: var(--vermelho); transform: scale(1.05); }
   .lista h2 { margin: 0; font: 700 1.14rem/1.25 var(--titulo); letter-spacing: -.01em; color: #fff; }
+  .selo-novo {
+    display: inline-block; margin-left: 8px; padding: 2px 6px; border-radius: 4px;
+    color: #D6B77D; background: rgba(184, 151, 90, .12);
+    font: 600 .6rem/1.3 var(--corpo); letter-spacing: .04em; vertical-align: middle; white-space: nowrap;
+  }
   .lista .tipo { margin: 2px 0 0; font-size: .86rem; color: var(--mudo); }
   .acoes { display: flex; gap: 8px; }
   .acoes a, .acoes button {
@@ -224,6 +229,10 @@
       t.setAttribute('aria-label', 'Assistir ' + v.nome); t.innerHTML = PLAY;
       var info = document.createElement('div');
       var h = document.createElement('h2'); h.textContent = v.nome;
+      if (v.lote === '2026-12-10') {
+        var selo = document.createElement('span'); selo.className = 'selo-novo'; selo.textContent = 'Novo';
+        h.appendChild(selo);
+      }
       var p = document.createElement('p'); p.className = 'tipo'; p.textContent = v.tipo === 'Aquecimento' ? 'Aquecimento inteligente' : 'Força ' + v.tipo.toLowerCase();
       info.appendChild(h); info.appendChild(p);
       var acoes = document.createElement('div'); acoes.className = 'acoes';

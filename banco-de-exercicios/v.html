@@ -154,7 +154,7 @@
 
 <pre id="diag" hidden></pre>
 
-<script src="videos.js?v=20261208-268"></script>
+<script src="videos.js?v=20261211-1496"></script>
 <script src="https://player.vimeo.com/api/player.js"></script>
 <script>
 (function () {
@@ -220,7 +220,7 @@
   if (document.pictureInPictureEnabled) bPip.hidden = false;
 
   el('nome').textContent = item.nome || 'Vídeo do exercício';
-  el('tipo').textContent = item.tipo ? 'Força ' + item.tipo.toLowerCase() : 'Personal na Prática';
+  el('tipo').textContent = item.tipo === 'Aquecimento' ? 'Aquecimento inteligente' : item.tipo ? 'Força ' + item.tipo.toLowerCase() : 'Personal na Prática';
   el('capa-icone').innerHTML = IC.play;
   bCheia.innerHTML = IC.cheia;
   if (!document.fullscreenEnabled) bCheia.hidden = true;

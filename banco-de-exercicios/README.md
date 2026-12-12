@@ -1,6 +1,6 @@
 # Banco de exercícios PNP
 
-Catálogo de 268 demonstrações da pasta Exercícios do Vimeo. Os vídeos são reproduzidos por iframe em `player.vimeo.com`; não são arquivos locais nem links que redirecionam para a página do Vimeo.
+Catálogo de 1.496 demonstrações da pasta Banco de Exercícios do Vimeo: 268 vídeos anteriores e 1.228 novos. Os vídeos são reproduzidos por iframe em `player.vimeo.com`, incluindo o código `h` dos vídeos não listados. As categorias são Aquecimento, Estabilização, Tensional, Explosiva e Rápida.
 
 ## Publicação
 
@@ -12,6 +12,8 @@ Os links não são sequenciais e não dependem do nome do exercício. Isso dific
 
 `inventario-vimeo.json` guarda os identificadores e títulos originais obtidos da interface do Vimeo. `catalogo.json` preserva os códigos permanentes de cada vídeo. Não apagar esse arquivo nem regenerar os códigos, para não quebrar fichas de treino já compartilhadas.
 
-Executar `node preparar-banco.cjs` depois de revisar o inventário. As categorias são uma organização inicial por tipo de força e podem ser ajustadas editorialmente. Nomes iguais em vídeos diferentes são mantidos; a identificação é pelo ID único do Vimeo.
+Executar `node preparar-banco.cjs` depois de revisar o inventário. O lote novo usa as categorias das pastas de origem e a correspondência exata entre nome do arquivo e título no Vimeo. Os 51 repetidos excluídos da auditoria não entram no catálogo. Nomes iguais em vídeos diferentes são mantidos; a identificação é pelo ID único do Vimeo.
+
+`lote-vimeo-2026-12-10/inventario-vimeo-novos.json` guarda os endereços e títulos coletados na interface do Vimeo. `manifesto-envio.json` registra categoria de origem, ID, código de incorporação e slug de cada vídeo novo. O gerador preserva todos os registros antigos e reutiliza os slugs dos novos nas próximas execuções. `node preparar-publicacao.cjs` valida os arquivos e sincroniza as cópias locais da pasta `banco-de-exercicios`.
 
 O vídeo não toca sozinho: um toque no vídeo toca com som e outro toque pausa. Quando o vídeo acaba ele para; para ver de novo é só dar o play. O toque no vídeo não manda para a janela flutuante (picture-in-picture): para isso existe o ícone no canto de baixo, à direita. Se o navegador pedir, a página mostra "Agora toque no vídeo para abrir a janela flutuante". O ícone só aparece nos navegadores que têm janela flutuante. Restrições de incorporação configuradas no Vimeo continuam valendo.

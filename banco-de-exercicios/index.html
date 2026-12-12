@@ -168,11 +168,11 @@
   <p class="rodape"><a href="https://personalnapratica.com.br/">personalnapratica.com.br</a></p>
 </div>
 
-<script src="videos.js?v=20261208-268"></script>
+<script src="videos.js?v=20261211-1496"></script>
 <script>
 (function () {
   var videos = Array.isArray(window.PNP_VIDEOS) ? window.PNP_VIDEOS : [];
-  var TIPOS = ['Todos', 'Estabilização', 'Tensional', 'Explosiva', 'Rápida'];
+  var TIPOS = ['Todos', 'Aquecimento', 'Estabilização', 'Tensional', 'Explosiva', 'Rápida'];
   var PLAY = '<svg viewBox="0.5 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.6.6 0 0 0 .92.5l10.5-6.8a.6.6 0 0 0 0-1L8.92 4.7A.6.6 0 0 0 8 5.2z"/></svg>';
   var COPIAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg>';
   var FEITO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -224,7 +224,7 @@
       t.setAttribute('aria-label', 'Assistir ' + v.nome); t.innerHTML = PLAY;
       var info = document.createElement('div');
       var h = document.createElement('h2'); h.textContent = v.nome;
-      var p = document.createElement('p'); p.className = 'tipo'; p.textContent = 'Força ' + v.tipo.toLowerCase();
+      var p = document.createElement('p'); p.className = 'tipo'; p.textContent = v.tipo === 'Aquecimento' ? 'Aquecimento inteligente' : 'Força ' + v.tipo.toLowerCase();
       info.appendChild(h); info.appendChild(p);
       var acoes = document.createElement('div'); acoes.className = 'acoes';
       var a = document.createElement('a'); a.href = linkDe(v); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Assistir';
